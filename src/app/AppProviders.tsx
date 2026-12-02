@@ -106,28 +106,37 @@ export const AppProviders = ({ children }: AppProvidersProps) => {
             },
           }}
         >
-          {(t) => (
-            <ToastBar toast={t}>
-              {({ icon, message }) => (
-                <div className="flex items-center gap-3 w-full">
-                  <div className="shrink-0">{icon}</div>
-                  <div className="flex-1 text-sm font-medium text-slate-800 leading-snug break-words">
-                    {message}
-                  </div>
-                  {t.type !== "loading" && (
-                    <button
-                      type="button"
-                      onClick={() => toast.dismiss(t.id)}
-                      className="shrink-0 -mr-1 p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus:outline-none"
-                      aria-label="Close notification"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  )}
+          {(t) =>
+            t.type === "custom" ? (
+              <>{typeof t.message === "function" ? t.message(t) : t.message}</>
+            ) : (
+              <div
+                className={`${
+                  t.visible ? "animate-in fade-in slide-in-from-top-2 duration-200" : "animate-out fade-out duration-150"
+                } flex items-center gap-3 w-full max-w-[420px] rounded-xl bg-white px-4 py-3 shadow-lg border ${
+                  t.type === "error"
+                    ? "border-rose-200 border-l-4 border-l-rose-600"
+                    : t.type === "success"
+                      ? "border-emerald-200 border-l-4 border-l-emerald-600"
+                      : "border-slate-200 border-l-4 border-l-blue-600"
+                }`}
+              >
+                <div className="flex-1 text-sm font-medium text-slate-800 leading-snug break-words">
+                  {typeof t.message === "function" ? t.message(t) : t.message}
                 </div>
-              )}
-            </ToastBar>
-          )}
+                {t.type !== "loading" && (
+                  <button
+                    type="button"
+                    onClick={() => toast.dismiss(t.id)}
+                    className="shrink-0 -mr-1 p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus:outline-none"
+                    aria-label="Close notification"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            )
+          }
         </HotToaster>
         <SonnerToaster position="top-right" />
         <BrowserRouter>

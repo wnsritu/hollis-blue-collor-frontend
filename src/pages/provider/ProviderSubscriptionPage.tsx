@@ -201,7 +201,10 @@ export default function ProviderSubscriptionPage() {
               {currentPlan?.name ?? "No plan"}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {usd(Number(currentPlan?.price ?? 0))}/month · member since {startDateFormatted} · renews {nextBillingFormatted}
+              {Number(currentPlan?.price ?? 0) === 0
+                ? "Free"
+                : `${usd(Number(currentPlan?.price ?? 0))}/month`}{" "}
+              · member since {startDateFormatted} · renews {nextBillingFormatted}
             </p>
           </div>
           <div className="flex flex-col items-end gap-2">
@@ -281,8 +284,14 @@ export default function ProviderSubscriptionPage() {
               <h3 className="font-display text-lg font-bold text-foreground">{p.name}</h3>
 
               <p className="mt-2 font-display text-3xl font-extrabold text-primary">
-                {usd(Number(p.price))}
-                <span className="text-sm font-medium text-muted-foreground">/mo</span>
+                {Number(p.price) === 0 ? (
+                  "Free"
+                ) : (
+                  <>
+                    {usd(Number(p.price))}
+                    <span className="text-sm font-medium text-muted-foreground">/mo</span>
+                  </>
+                )}
               </p>
 
               <p className="mt-2 text-sm text-muted-foreground">{p.description}</p>

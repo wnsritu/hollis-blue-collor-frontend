@@ -192,14 +192,20 @@ export default function ProviderOnboarding() {
                       Choose all occupations and trade services your business provides. You can select multiple.
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-accent-soft-foreground">
+                  <span className="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
                     {selectedServiceTypeIds.length} Selected
                   </span>
                 </div>
 
                 {/* Primary Category Switcher / Filter */}
                 <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
-                  {categories.map((cat, idx) => {
+                  {categories
+                    .filter(
+                      (cat) =>
+                        (cat.service_types && cat.service_types.length > 0) ||
+                        cat.name.toLowerCase().includes("not listed")
+                    )
+                    .map((cat, idx) => {
                     const active = Number(selectedCategoryId) === Number(cat.id);
                     const Icon = CATEGORY_ICONS[idx % CATEGORY_ICONS.length];
                     const isNotListedCat = cat.name.toLowerCase().includes("not listed");
@@ -218,22 +224,22 @@ export default function ProviderOnboarding() {
                         onClick={() => handleSelectCategory(Number(cat.id))}
                         className={`rounded-2xl border p-3.5 text-left transition-all ${
                           active
-                            ? "border-accent bg-accent-soft shadow-sm ring-2 ring-accent/20"
-                            : "border-border bg-card hover:border-accent/40"
+                            ? "border-emerald-600 bg-emerald-50 shadow-sm ring-2 ring-emerald-500/20"
+                            : "border-border bg-card hover:border-emerald-500/40"
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <span
                             className={`grid size-9 place-items-center rounded-xl ${
                               active
-                                ? "bg-accent text-accent-foreground"
+                                ? "bg-emerald-600 text-white"
                                 : "bg-muted text-muted-foreground"
                             }`}
                           >
                             <Icon size={18} />
                           </span>
                           {totalSelected > 0 && (
-                            <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+                            <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
                               {totalSelected} selected
                             </span>
                           )}
@@ -281,7 +287,7 @@ export default function ProviderOnboarding() {
                       return (
                         <span
                           key={id}
-                          className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-soft-foreground border border-accent/20"
+                          className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 border border-emerald-200"
                         >
                           {item.name}
                           <button
@@ -356,14 +362,14 @@ export default function ProviderOnboarding() {
                               onClick={() => handleToggleServiceType(Number(sub.id))}
                               className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
                                 checked
-                                  ? "border-accent bg-accent-soft font-semibold shadow-xs ring-2 ring-accent/20"
-                                  : "border-border bg-card hover:border-accent/40"
+                                  ? "border-emerald-600 bg-emerald-50 font-semibold shadow-xs ring-2 ring-emerald-500/20"
+                                  : "border-border bg-card hover:border-emerald-500/40"
                               }`}
                             >
                               <div
                                 className={`grid size-4 shrink-0 place-items-center rounded-sm border text-[10px] transition-colors ${
                                   checked
-                                    ? "border-accent bg-accent font-bold text-accent-foreground"
+                                    ? "border-emerald-600 bg-emerald-600 font-bold text-white"
                                     : "border-muted-foreground/40 bg-background"
                                 }`}
                               >
@@ -526,28 +532,40 @@ export default function ProviderOnboarding() {
                 </p>
               </div>
               <div className="grid gap-4">
-                <Field
-                  label="License Number"
-                  value={form.license}
-                  onChange={(v) => {
-                    set({ license: v });
-                    if (fieldErrors.license) setFieldErrors({ ...fieldErrors, license: undefined });
-                  }}
-                  error={fieldErrors.license}
-                  maxLength={100}
-                  required
-                />
-                <Field
-                  label="Insurance Policy"
-                  value={form.insurance}
-                  onChange={(v) => {
-                    set({ insurance: v });
-                    if (fieldErrors.insurance) setFieldErrors({ ...fieldErrors, insurance: undefined });
-                  }}
-                  error={fieldErrors.insurance}
-                  maxLength={100}
-                  required
-                />
+                <div>
+                  <Field
+                    label="License Number"
+                    placeholder="e.g., BL-2026-004821 or C1234567"
+                    value={form.license}
+                    onChange={(v) => {
+                      set({ license: v });
+                      if (fieldErrors.license) setFieldErrors({ ...fieldErrors, license: undefined });
+                    }}
+                    error={fieldErrors.license}
+                    maxLength={25}
+                    required
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Enter 5–25 characters using letters, numbers, and hyphens. Must include at least one number.
+                  </p>
+                </div>
+                <div>
+                  <Field
+                    label="Insurance Policy"
+                    placeholder="e.g., GL-9876543-01 or BOP0012345"
+                    value={form.insurance}
+                    onChange={(v) => {
+                      set({ insurance: v });
+                      if (fieldErrors.insurance) setFieldErrors({ ...fieldErrors, insurance: undefined });
+                    }}
+                    error={fieldErrors.insurance}
+                    maxLength={25}
+                    required
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Enter 6–25 characters as shown on your Certificate of Insurance (letters, numbers, hyphens, or slashes).
+                  </p>
+                </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {/* License Document Field */}
                   <div>

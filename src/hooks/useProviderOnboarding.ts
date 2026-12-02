@@ -274,20 +274,18 @@ export function useProviderOnboarding() {
 
     if (step === 2) {
       const errs: Record<string, string> = {};
-      if (!form.license.trim()) {
+      const licenseVal = form.license.trim();
+      if (!licenseVal) {
         errs.license = "License number is required.";
-      } else if (form.license.trim().length < 3) {
-        errs.license = "License number must be at least 3 characters long.";
-      } else if (form.license.trim().length > 100) {
-        errs.license = "License number must be 100 characters or less.";
+      } else if (!/^[A-Za-z0-9-]{5,25}$/.test(licenseVal) || !/\d/.test(licenseVal)) {
+        errs.license = "Enter 5–25 characters using letters, numbers, and hyphens. Must include at least one number.";
       }
 
-      if (!form.insurance.trim()) {
+      const insuranceVal = form.insurance.trim();
+      if (!insuranceVal) {
         errs.insurance = "Insurance policy number is required.";
-      } else if (form.insurance.trim().length < 3) {
-        errs.insurance = "Insurance policy number must be at least 3 characters long.";
-      } else if (form.insurance.trim().length > 100) {
-        errs.insurance = "Insurance policy number must be 100 characters or less.";
+      } else if (!/^[A-Za-z0-9-/]{6,25}$/.test(insuranceVal)) {
+        errs.insurance = "Enter 6–25 characters as shown on your Certificate of Insurance (letters, numbers, hyphens, or slashes).";
       }
 
       if (!form.licenseDocumentPath) errs.licenseDocument = "Please upload your business license document.";

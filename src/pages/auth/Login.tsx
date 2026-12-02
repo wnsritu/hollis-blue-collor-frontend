@@ -166,11 +166,26 @@ export function Login() {
     }
   };
 
+  const [loginNotice, setLoginNotice] = useState<string | null>(
+    ((location.state as any)?.loginNotice as string) || null
+  );
+
+  useEffect(() => {
+    if (!loginNotice) return;
+    const timer = setTimeout(() => setLoginNotice(null), 5000);
+    return () => clearTimeout(timer);
+  }, [loginNotice]);
+
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_1.05fr]">
       <div className="flex flex-col justify-center px-6 py-12 sm:px-12">
         <div className="mx-auto w-full max-w-md">
           <div className="flex flex-col items-center justify-center text-center">
+            {loginNotice && (
+              <div className="mb-4 w-full rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-medium text-amber-800 shadow-xs animate-in fade-in slide-in-from-top-2 duration-300">
+                {loginNotice}
+              </div>
+            )}
             <Logo
               imgClassName="h-16 sm:h-20 max-h-24 w-auto"
               className="justify-center"

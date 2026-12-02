@@ -301,7 +301,7 @@ export function AdminSettings() {
             </div>
           </section>
 
-          {/* CANCELLATION & REFUND POLICY CONFIGURATION CARD */}
+          {/* CANCELLATION & REFUND POLICY CONFIGURATION CARD
           <section className="mt-6 rounded-2xl border border-border bg-card p-6 shadow-card space-y-4">
             <div>
               <h3 className="text-base font-bold text-foreground">Cancellation & Refund Policy Controls</h3>
@@ -391,6 +391,7 @@ export function AdminSettings() {
               </div>
             </div>
           </section>
+          */}
 
 
           <div className="mt-6 flex justify-end">

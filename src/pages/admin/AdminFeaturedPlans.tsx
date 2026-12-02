@@ -251,21 +251,33 @@ export function AdminFeaturedPlans() {
                   >
                     Price
                   </Label>
-                  <Input
-                    id={`fp-${p.id}`}
-                    type="number"
-                    value={p.price}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setFeaturedPlans((prev) =>
-                        prev.map((item) =>
-                          item.id === p.id ? { ...item, price: val } : item
-                        )
-                      );
-                    }}
-                    onBlur={(e) => handlePriceChange(p.id, Number(e.target.value))}
-                    className="h-9"
-                  />
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id={`fp-${p.id}`}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={p.price}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setFeaturedPlans((prev) =>
+                          prev.map((item) =>
+                            item.id === p.id ? { ...item, price: val } : item
+                          )
+                        );
+                      }}
+                      className="h-9"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-9 shrink-0 px-3 text-xs font-semibold"
+                      onClick={() => handlePriceChange(p.id, Number(p.price))}
+                    >
+                      Update
+                    </Button>
+                  </div>
                 </div>
 
                 <ul className="mt-3 flex-1 space-y-1 text-xs text-muted-foreground">

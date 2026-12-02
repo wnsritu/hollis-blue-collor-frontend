@@ -51,9 +51,11 @@ export const ProviderProfile: React.FC = () => {
       : `/book/${provider?.id || id}`;
 
     if (!isLoggedIn) {
-      toast.error("Please log in to book services with this professional.");
       navigate(`/login?redirect=${encodeURIComponent(bookingPath)}`, {
-        state: { from: bookingPath },
+        state: {
+          from: bookingPath,
+          loginNotice: "Please log in to book services with this professional.",
+        },
       });
       return;
     }
