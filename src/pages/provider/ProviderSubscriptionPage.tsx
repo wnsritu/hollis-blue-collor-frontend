@@ -228,7 +228,6 @@ export default function ProviderSubscriptionPage() {
         {/* 4 Stat Metrics */}
         <div className="grid gap-3 sm:grid-cols-4">
           <div className="rounded-xl bg-muted/50 px-4 py-3">
-            <p className="text-xs text-muted-foreground">Proposals used</p>
             <p className="text-xs text-muted-foreground">Completed Leads</p>
             <p className="text-sm font-semibold text-foreground">
               {usage.proposals_used} of {usage.proposal_limit === null ? "unlimited" : usage.proposal_limit}
@@ -238,7 +237,6 @@ export default function ProviderSubscriptionPage() {
           </div>
 
           <div className="rounded-xl bg-muted/50 px-4 py-3">
-            <p className="text-xs text-muted-foreground">Leads / Bookings used</p>
             <p className="text-xs text-muted-foreground">Received Leads</p>
             <p className="text-sm font-semibold text-foreground">
               {(usage as any).total_leads_used ?? usage.proposals_used} of {usage.proposal_limit === null ? "unlimited" : usage.proposal_limit}
@@ -312,8 +310,6 @@ export default function ProviderSubscriptionPage() {
                   <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-500" />
                   <span>
                     {p.proposal_limit != null
-                      ? `${p.proposal_limit} proposals per month`
-                      : "Unlimited proposals"}
                       ? `${p.proposal_limit} leads per month`
                       : "Unlimited leads"}
                   </span>
@@ -329,8 +325,8 @@ export default function ProviderSubscriptionPage() {
                 {isCurrent
                   ? "Current plan"
                   : hasActiveSubscription
-                  ? "Active plan in progress"
-                  : `Switch to ${p.name}`}
+                    ? "Active plan in progress"
+                    : `Switch to ${p.name}`}
               </Button>
             </div>
           );
