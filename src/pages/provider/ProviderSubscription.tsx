@@ -174,8 +174,8 @@ export const ProviderSubscription = () => {
                         <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-success" />
                         <span>
                           {p.proposal_limit != null
-                            ? `${p.proposal_limit} proposals per month`
-                            : "Unlimited proposals"}
+                            ? `${p.proposal_limit} leads per month`
+                            : "Unlimited leads"}
                         </span>
                       </li>
                     </ul>

@@ -127,7 +127,7 @@ export const AppProviders = ({ children }: AppProvidersProps) => {
                 {t.type !== "loading" && (
                   <button
                     type="button"
-                    onClick={() => toast.dismiss(t.id)}
+                    onClick={() => toast.remove(t.id)}
                     className="shrink-0 -mr-1 p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus:outline-none"
                     aria-label="Close notification"
                   >

@@ -417,8 +417,8 @@ export function AdminSubscriptions() {
                     <CheckCircle2 size={14} className="text-emerald-500 mt-0.5 shrink-0" />
                     <span>
                       {p.proposal_limit != null
-                        ? `${p.proposal_limit} proposals per month`
-                        : "Unlimited proposals"}
+                      ? `${p.proposal_limit} leads per month`
+                        : "Unlimited leads"}
                     </span>
                   </li>
                 </ul>
@@ -511,7 +511,7 @@ export function AdminSubscriptions() {
                     className="rounded border-input text-primary focus:ring-primary h-4 w-4"
                   />
                   <Label htmlFor="unlimited-prop" className="text-xs font-medium cursor-pointer">
-                    Unlimited Proposals
+                    Unlimited Leads
                   </Label>
                 </div>
               </div>
