@@ -190,6 +190,8 @@ export const ENDPOINTS = {
     confirm: "/subscriptions/confirm",
     current: "/subscriptions/current",
     cancel: "/subscriptions/cancel",
+    upgradePreview: "/subscriptions/upgrade-preview",
+    autoRenew: "/subscriptions/auto-renew",
     history: "/subscriptions/history",
     status: "/subscriptions/status",
     allProviders: "/subscriptions/all-providers",

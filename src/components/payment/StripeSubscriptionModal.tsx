@@ -63,15 +63,24 @@ export default function StripeSubscriptionModal({
   const [clientSecret, setClientSecret] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [autoRenew, setAutoRenew] = useState(false);
+  const lastInitKeyRef = useRef<string>("");
 
   useEffect(() => {
-    if (isOpen && plan) {
-      initPaymentIntent();
-    } else {
+    if (!isOpen || !plan?.id) {
+      lastInitKeyRef.current = "";
       setClientSecret("");
       setError("");
+      return;
     }
-  }, [isOpen, plan]);
+    const key = `${plan.id}:${autoRenew}`;
+    if (lastInitKeyRef.current === key) return;
+    const timer = setTimeout(() => {
+      lastInitKeyRef.current = key;
+      initPaymentIntent();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [isOpen, plan?.id, autoRenew]);
 
   const initPaymentIntent = async () => {
     setLoading(true);
@@ -82,6 +91,7 @@ export default function StripeSubscriptionModal({
         plan_id: plan?.id,
         discount_amount: plan?.discount || 0,
         final_amount: plan?.price || plan?.original_price,
+        auto_renew: autoRenew,
       };
 
       const response = await createPaymentSubscription(payload);
@@ -110,6 +120,23 @@ export default function StripeSubscriptionModal({
             Confirm plan change
           </DialogTitle>
         </DialogHeader>
+
+        <div className="rounded-xl border border-border bg-muted/30 px-3.5 py-2.5">
+          <label className="flex items-start gap-2.5 text-sm font-medium text-foreground cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={autoRenew}
+              onChange={(e) => setAutoRenew(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
+            />
+            <div>
+              <span>Auto-renew monthly</span>
+              <p className="text-xs font-normal text-muted-foreground mt-0.5">
+                Your card will be saved and charged automatically each period until you turn this off.
+              </p>
+            </div>
+          </label>
+        </div>
 
         {loading && (
           <div className="flex flex-col items-center justify-center py-16 space-y-3">

@@ -66,6 +66,7 @@ export function AdminSubscriptions() {
     price: "49",
     description: "",
     proposal_limit: "10",
+    duration_seconds: "",
     isUnlimited: false,
     featuresList: [] as string[],
   });
@@ -160,6 +161,7 @@ export function AdminSubscriptions() {
       price: String(plan.price),
       description: plan.description || "",
       proposal_limit: plan.proposal_limit != null ? String(plan.proposal_limit) : "10",
+      duration_seconds: (plan as any).test_duration_seconds ? String((plan as any).test_duration_seconds) : "",
       isUnlimited: plan.proposal_limit == null,
       featuresList: plan.features || [],
     });
@@ -253,12 +255,18 @@ export function AdminSubscriptions() {
         is_active: true,
       };
 
+      const durationSec = Number(form.duration_seconds);
+      const finalPayload = {
+        ...payload,
+        test_duration_seconds: durationSec > 0 ? durationSec : null,
+      };
+
       if (editingPlanId) {
-        await adminUpdateSubscriptionPlan(editingPlanId, payload);
+        await adminUpdateSubscriptionPlan(editingPlanId, finalPayload);
         toast.success("Plan updated successfully");
       } else {
         await adminCreateSubscriptionPlan({
-          ...payload,
+          ...finalPayload,
           sort_order: plans.length + 1,
         });
         toast.success("Plan created successfully");
@@ -540,6 +548,23 @@ export function AdminSubscriptions() {
                     : "Maximum number of proposal quotes this plan user can send per billing cycle."}
                 </p>
               </div>
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="dur-sec" className="font-semibold">
+                Test Duration (Seconds, optional)
+              </Label>
+              <Input
+                id="dur-sec"
+                type="number"
+                min="1"
+                placeholder="e.g. 30 (leave empty for default 30 days)"
+                value={form.duration_seconds}
+                onChange={(e) => setForm({ ...form, duration_seconds: e.target.value })}
+              />
+              <p className="text-[11px] text-amber-600 font-medium">
+                TEST ONLY: When set, the plan expires in this many seconds instead of months/days.
+              </p>
             </div>
 
             {/* Rich Feature Builder UI - Commented out as requested */}

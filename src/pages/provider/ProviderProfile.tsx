@@ -438,9 +438,20 @@ export const ProviderProfile: React.FC = () => {
                 </Tooltip>
               </TooltipProvider> */}
 
-              <Button size="lg" onClick={() => handleBookService()} className="gap-2 shadow-sm">
+              <Button
+                size="lg"
+                disabled={!hasActiveSubscription || provider?.is_bookable === false}
+                onClick={() => handleBookService()}
+                className="gap-2 shadow-sm"
+              >
                 Book Services
               </Button>
+              {(!hasActiveSubscription || provider?.is_bookable === false) && (
+                <p className="text-xs font-medium text-amber-600 mt-1">
+                  {provider?.unavailable_message ||
+                    "This provider is currently not accepting new bookings or quote requests."}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -500,6 +511,7 @@ export const ProviderProfile: React.FC = () => {
                     <div className="flex items-center gap-2 shrink-0">
                       <Button
                         size="sm"
+                        disabled={!hasActiveSubscription || provider?.is_bookable === false}
                         onClick={() => handleBookService(s.name)}
                         className="text-xs h-8 px-3 font-semibold shadow-2xs gap-1"
                       >

@@ -630,6 +630,44 @@ export function ProviderPortal({ children }: { children?: ReactNode }) {
     }
   }, [loading, isComplete, isAllowedPath, isRejected, isSuspended, navigate, openModal, location.pathname]);
 
+  const [hasActiveSub, setHasActiveSub] = useState<boolean | null>(null);
+
+  const checkSubscription = async () => {
+    try {
+      const { subscriptionApi } = await import("@/services/payment");
+      const res: any = await subscriptionApi.getProviderSubscription().catch(() => null);
+      const data = res?.data ?? res;
+      const sub = data?.subscription;
+      setHasActiveSub(Boolean(sub && sub.status === "active"));
+    } catch {
+      setHasActiveSub(null);
+    }
+  };
+
+  useEffect(() => {
+    checkSubscription();
+    const onSubUpdated = () => {
+      fetchProfile(true);
+      checkSubscription();
+    };
+    window.addEventListener("subscription:updated", onSubUpdated);
+    return () => window.removeEventListener("subscription:updated", onSubUpdated);
+  }, []);
+
+  // If provider has no active subscription (plan ended/inactive), freeze access and redirect to /provider/subscription
+  useEffect(() => {
+    if (
+      !loading &&
+      !isRejected &&
+      !isSuspended &&
+      hasActiveSub === false &&
+      !location.pathname.startsWith("/provider/subscription")
+    ) {
+      toast.error("Your subscription plan has ended or is inactive. Please subscribe to a plan to continue.");
+      navigate("/provider/subscription", { replace: true });
+    }
+  }, [loading, isRejected, isSuspended, hasActiveSub, location.pathname, navigate]);
+
   /**
    * Only block completely with restricted screen if rejected by admin
    */
