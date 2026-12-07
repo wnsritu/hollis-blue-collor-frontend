@@ -75,7 +75,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
     onSubmit: async (values, { setSubmitting, resetForm }) => {
       try {
         if (hasActiveSubscription === false) {
-          toast.error("This provider is currently unavailable for quote requests (No Active Subscription).");
+          toast.error("This provider is currently not accepting new bookings or quote requests.");
           return;
         }
 
@@ -250,7 +250,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         {hasActiveSubscription === false && (
           <div className="mt-3 rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-xs text-destructive font-medium flex items-center gap-2">
             <AlertCircle size={16} className="shrink-0" />
-            <span>This provider is currently unavailable for quote requests (No Active Subscription).</span>
+            <span>This provider is currently not accepting new bookings or quote requests.</span>
           </div>
         )}
 

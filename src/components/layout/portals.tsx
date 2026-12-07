@@ -631,6 +631,7 @@ export function ProviderPortal({ children }: { children?: ReactNode }) {
   }, [loading, isComplete, isAllowedPath, isRejected, isSuspended, navigate, openModal, location.pathname]);
 
   const [hasActiveSub, setHasActiveSub] = useState<boolean | null>(null);
+  const [subEndDate, setSubEndDate] = useState<string | null>(null);
 
   const checkSubscription = async () => {
     try {
@@ -638,7 +639,9 @@ export function ProviderPortal({ children }: { children?: ReactNode }) {
       const res: any = await subscriptionApi.getProviderSubscription().catch(() => null);
       const data = res?.data ?? res;
       const sub = data?.subscription;
-      setHasActiveSub(Boolean(sub && sub.status === "active"));
+      const active = Boolean(sub && sub.status === "active" && (!sub.end_date || new Date(sub.end_date).getTime() > Date.now()));
+      setHasActiveSub(active);
+      setSubEndDate(active && sub?.end_date ? sub.end_date : null);
     } catch {
       setHasActiveSub(null);
     }
@@ -646,6 +649,9 @@ export function ProviderPortal({ children }: { children?: ReactNode }) {
 
   useEffect(() => {
     checkSubscription();
+  }, [location.pathname]);
+
+  useEffect(() => {
     const onSubUpdated = () => {
       fetchProfile(true);
       checkSubscription();
@@ -653,6 +659,16 @@ export function ProviderPortal({ children }: { children?: ReactNode }) {
     window.addEventListener("subscription:updated", onSubUpdated);
     return () => window.removeEventListener("subscription:updated", onSubUpdated);
   }, []);
+
+  useEffect(() => {
+    if (!subEndDate) return;
+    const ms = new Date(subEndDate).getTime() - Date.now() + 1000;
+    if (ms <= 0 || ms > 24 * 60 * 60 * 1000) return;
+    const timer = setTimeout(() => {
+      checkSubscription();
+    }, ms);
+    return () => clearTimeout(timer);
+  }, [subEndDate]);
 
   // If provider has no active subscription (plan ended/inactive), freeze access and redirect to /provider/subscription
   useEffect(() => {

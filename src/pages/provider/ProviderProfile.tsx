@@ -46,6 +46,13 @@ export const ProviderProfile: React.FC = () => {
   const [fetchedReviews, setFetchedReviews] = useState<any[]>([]);
 
   const handleBookService = (serviceName?: string) => {
+    if (!canBook) {
+      toast.error(
+        provider?.unavailable_message ||
+          "This provider is currently not accepting new bookings or quote requests."
+      );
+      return;
+    }
     const bookingPath = serviceName
       ? `/book/${provider?.id || id}?serviceId=${encodeURIComponent(serviceName)}`
       : `/book/${provider?.id || id}`;
@@ -67,6 +74,7 @@ export const ProviderProfile: React.FC = () => {
     (provider?.subscription && provider?.subscription?.status === "active") ||
     (Array.isArray(provider?.subscriptions) && provider.subscriptions.some((s: any) => s.status === "active"))
   );
+  const canBook = provider?.is_bookable !== false && hasActiveSubscription;
 
   const handleRequestQuote = () => {
     if (!hasActiveSubscription) {
@@ -440,13 +448,13 @@ export const ProviderProfile: React.FC = () => {
 
               <Button
                 size="lg"
-                disabled={!hasActiveSubscription || provider?.is_bookable === false}
+                disabled={!canBook}
                 onClick={() => handleBookService()}
                 className="gap-2 shadow-sm"
               >
                 Book Services
               </Button>
-              {(!hasActiveSubscription || provider?.is_bookable === false) && (
+              {!canBook && (
                 <p className="text-xs font-medium text-amber-600 mt-1">
                   {provider?.unavailable_message ||
                     "This provider is currently not accepting new bookings or quote requests."}
@@ -511,7 +519,7 @@ export const ProviderProfile: React.FC = () => {
                     <div className="flex items-center gap-2 shrink-0">
                       <Button
                         size="sm"
-                        disabled={!hasActiveSubscription || provider?.is_bookable === false}
+                        disabled={!canBook}
                         onClick={() => handleBookService(s.name)}
                         className="text-xs h-8 px-3 font-semibold shadow-2xs gap-1"
                       >
@@ -658,13 +666,19 @@ export const ProviderProfile: React.FC = () => {
             </p>
 
             <div className="mt-5">
-              {hasActiveSubscription ? (
+              {canBook ? (
                 <Button size="lg" className="w-full shadow-sm" onClick={handleRequestQuote}>
                   Request a Quote
                 </Button>
               ) : (
-                <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3.5 text-center text-xs text-amber-700 dark:text-amber-400 font-medium">
-                  This provider is currently unavailable for quote requests (No Active Subscription).
+                <div className="space-y-2">
+                  <Button size="lg" className="w-full shadow-sm" disabled>
+                    Request a Quote
+                  </Button>
+                  <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3.5 text-center text-xs text-amber-700 dark:text-amber-400 font-medium">
+                    {provider?.unavailable_message ||
+                      "This provider is currently not accepting new bookings or quote requests."}
+                  </div>
                 </div>
               )}
             </div>
@@ -699,7 +713,7 @@ export const ProviderProfile: React.FC = () => {
         providerName={name}
         categoryName={mainCategoryName}
         subCategoryName={subCategoryName}
-        hasActiveSubscription={provider?.has_active_subscription}
+        hasActiveSubscription={canBook}
         onProjectCreated={() => {
           navigate("/projects");
         }}

@@ -194,7 +194,7 @@ export default function BookService() {
 
   const handleQuoteButtonClick = () => {
     if (provider?.has_active_subscription === false) {
-      toast.error("This provider is currently unavailable for quote requests (No Active Subscription).");
+      toast.error("This provider is currently not accepting new bookings or quote requests.");
       return;
     }
     setQuoteModalOpen(true);
