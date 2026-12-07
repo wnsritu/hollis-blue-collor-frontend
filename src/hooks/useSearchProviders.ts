@@ -119,6 +119,7 @@ export function useSearchProviders() {
       const params: Record<string, any> = {
         page: 1,
         limit: 50,
+        require_subscription: true,
       };
 
       if (q) params.query = q;

@@ -45,6 +45,12 @@ export const subscriptionApi = {
   confirm: (payload: Record<string, unknown>) =>
     http.post<ApiSuccess>(ENDPOINTS.subscription.confirm, payload),
 
+  getUpgradePreview: (planId: number | string) =>
+    http.get<ApiSuccess>(`${ENDPOINTS.subscription.upgradePreview}?plan_id=${planId}`),
+
+  setAutoRenew: (enabled: boolean) =>
+    http.post<ApiSuccess>(ENDPOINTS.subscription.autoRenew, { enabled }),
+
   getActivePublicPlans: () =>
     http.get<ApiSuccess<SubscriptionPlan[]>>(ENDPOINTS.subscription.activePublicPlans),
 

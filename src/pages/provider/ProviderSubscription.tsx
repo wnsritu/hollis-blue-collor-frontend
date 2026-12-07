@@ -159,8 +159,14 @@ export const ProviderSubscription = () => {
                     )}
                     <h3 className="font-display text-lg font-bold">{p.name}</h3>
                     <p className="mt-2 font-display text-3xl font-extrabold text-primary">
-                      {usd(p.price)}
-                      <span className="text-sm font-medium text-muted-foreground">/mo</span>
+                      {Number(p.price) === 0 ? (
+                        "Free"
+                      ) : (
+                        <>
+                          {usd(p.price)}
+                          <span className="text-sm font-medium text-muted-foreground">/mo</span>
+                        </>
+                      )}
                     </p>
                     <p className="mt-2 text-sm text-muted-foreground">{p.description}</p>
                     <ul className="mt-4 flex-1 space-y-2 text-sm">
@@ -168,8 +174,8 @@ export const ProviderSubscription = () => {
                         <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-success" />
                         <span>
                           {p.proposal_limit != null
-                            ? `${p.proposal_limit} proposals per month`
-                            : "Unlimited proposals"}
+                            ? `${p.proposal_limit} leads per month`
+                            : "Unlimited leads"}
                         </span>
                       </li>
                     </ul>

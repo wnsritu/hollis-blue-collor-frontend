@@ -58,6 +58,7 @@ export function AdminSubscriptions() {
   const [open, setOpen] = useState(false);
   const [editingPlanId, setEditingPlanId] = useState<number | string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [draftPrices, setDraftPrices] = useState<Record<string | number, string>>({});
 
   // Form State
   const [form, setForm] = useState({
@@ -65,6 +66,7 @@ export function AdminSubscriptions() {
     price: "49",
     description: "",
     proposal_limit: "10",
+    duration_seconds: "",
     isUnlimited: false,
     featuresList: [] as string[],
   });
@@ -159,6 +161,7 @@ export function AdminSubscriptions() {
       price: String(plan.price),
       description: plan.description || "",
       proposal_limit: plan.proposal_limit != null ? String(plan.proposal_limit) : "10",
+      duration_seconds: (plan as any).test_duration_seconds ? String((plan as any).test_duration_seconds) : "",
       isUnlimited: plan.proposal_limit == null,
       featuresList: plan.features || [],
     });
@@ -252,12 +255,18 @@ export function AdminSubscriptions() {
         is_active: true,
       };
 
+      const durationSec = Number(form.duration_seconds);
+      const finalPayload = {
+        ...payload,
+        test_duration_seconds: durationSec > 0 ? durationSec : null,
+      };
+
       if (editingPlanId) {
-        await adminUpdateSubscriptionPlan(editingPlanId, payload);
+        await adminUpdateSubscriptionPlan(editingPlanId, finalPayload);
         toast.success("Plan updated successfully");
       } else {
         await adminCreateSubscriptionPlan({
-          ...payload,
+          ...finalPayload,
           sort_order: plans.length + 1,
         });
         toast.success("Plan created successfully");
@@ -376,21 +385,34 @@ export function AdminSubscriptions() {
                 <Label htmlFor={`price-${p.id}`} className="text-xs text-muted-foreground">
                   Monthly price ($)
                 </Label>
-                <Input
-                  id={`price-${p.id}`}
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  onKeyDown={(e) => {
-                    if (e.key === "-" || e.key === "e") e.preventDefault();
-                  }}
-                  value={p.price}
-                  onChange={(e) => {
-                    const val = Math.max(0, parseFloat(e.target.value) || 0);
-                    updatePlanInlinePrice(p.id, String(val));
-                  }}
-                  className="font-medium text-sm"
-                />
+                <div className="flex items-center gap-2">
+                  <Input
+                    id={`price-${p.id}`}
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    onKeyDown={(e) => {
+                      if (e.key === "-" || e.key === "e") e.preventDefault();
+                    }}
+                    value={draftPrices[p.id] ?? String(p.price)}
+                    onChange={(e) =>
+                      setDraftPrices((prev) => ({ ...prev, [p.id]: e.target.value }))
+                    }
+                    className="font-medium text-sm h-9"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-9 shrink-0 px-3 text-xs font-semibold"
+                    onClick={() => {
+                      const val = Math.max(0, parseFloat(draftPrices[p.id] ?? String(p.price)) || 0);
+                      updatePlanInlinePrice(p.id, String(val));
+                    }}
+                  >
+                    Update
+                  </Button>
+                </div>
               </div>
 
               <p className="mt-3 text-xs text-muted-foreground leading-relaxed line-clamp-2 min-h-[32px]">
@@ -403,8 +425,8 @@ export function AdminSubscriptions() {
                     <CheckCircle2 size={14} className="text-emerald-500 mt-0.5 shrink-0" />
                     <span>
                       {p.proposal_limit != null
-                        ? `${p.proposal_limit} proposals per month`
-                        : "Unlimited proposals"}
+                      ? `${p.proposal_limit} leads per month`
+                        : "Unlimited leads"}
                     </span>
                   </li>
                 </ul>
@@ -486,7 +508,7 @@ export function AdminSubscriptions() {
             <div className="grid gap-2 border border-border/60 p-3 rounded-xl bg-muted/20">
               <div className="flex items-center justify-between">
                 <Label htmlFor="pl" className="font-semibold">
-                  Proposal Limit (per month)
+                  Proposal Limit / Booking
                 </Label>
                 <div className="flex items-center gap-2 text-xs">
                   <input
@@ -497,7 +519,7 @@ export function AdminSubscriptions() {
                     className="rounded border-input text-primary focus:ring-primary h-4 w-4"
                   />
                   <Label htmlFor="unlimited-prop" className="text-xs font-medium cursor-pointer">
-                    Unlimited Proposals
+                    Unlimited Leads
                   </Label>
                 </div>
               </div>
@@ -526,6 +548,23 @@ export function AdminSubscriptions() {
                     : "Maximum number of proposal quotes this plan user can send per billing cycle."}
                 </p>
               </div>
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="dur-sec" className="font-semibold">
+                Test Duration (Seconds, optional)
+              </Label>
+              <Input
+                id="dur-sec"
+                type="number"
+                min="1"
+                placeholder="e.g. 30 (leave empty for default 30 days)"
+                value={form.duration_seconds}
+                onChange={(e) => setForm({ ...form, duration_seconds: e.target.value })}
+              />
+              <p className="text-[11px] text-amber-600 font-medium">
+                TEST ONLY: When set, the plan expires in this many seconds instead of months/days.
+              </p>
             </div>
 
             {/* Rich Feature Builder UI - Commented out as requested */}

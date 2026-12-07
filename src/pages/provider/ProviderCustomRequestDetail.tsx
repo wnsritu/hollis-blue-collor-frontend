@@ -835,7 +835,7 @@ export const ProviderCustomRequestDetail: React.FC = () => {
                 </div>
               )}
             </div>
-          ) : isProposalBlocked ? (
+          ) : isProposalBlocked && (isSuspended || project?.request_type !== "direct_quote") ? (
             <div className="space-y-6 py-8 px-4 text-center">
               {isSuspended ? (
                 <>
