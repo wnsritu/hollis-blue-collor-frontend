@@ -132,7 +132,7 @@ export default function StripeSubscriptionModal({
             <div>
               <span>Auto-renew monthly</span>
               <p className="text-xs font-normal text-muted-foreground mt-0.5">
-                Your card will be saved and charged automatically each period until you turn this off.
+                Your card will be saved and charged ${Number(plan?.price || 0).toFixed(2)} automatically each period until you turn this off. We charge a few days before your plan ends so your access never stops.
               </p>
             </div>
           </label>

@@ -389,7 +389,14 @@ export default function ProviderSubscriptionPage() {
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/30 px-4 py-2.5 text-sm"
               >
                 <div>
-                  <span className="font-semibold text-foreground">{q.plan_name}</span>
+                  <span className="font-semibold text-foreground">
+                    {q.plan_name}
+                    {q.purchase_type === "renewal" && (
+                      <span className="ml-1.5 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                        Renewal (auto)
+                      </span>
+                    )}
+                  </span>
                   <span className="ml-2 text-xs text-muted-foreground">
                     · {q.leads === null ? "Unlimited leads" : `${q.leads} leads`} ·{" "}
                     {q.test_duration_seconds ? `${q.test_duration_seconds}s (TEST)` : `${q.duration_days} days`}
