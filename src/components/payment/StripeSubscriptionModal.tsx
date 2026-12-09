@@ -51,6 +51,7 @@ export interface StripeSubscriptionModalProps {
   isOpen: boolean;
   onClose: () => void;
   plan: any;
+  defaultAutoRenew?: boolean;
   onSuccess?: (subscriptionData?: any) => void;
 }
 
@@ -58,13 +59,20 @@ export default function StripeSubscriptionModal({
   isOpen,
   onClose,
   plan,
+  defaultAutoRenew = false,
   onSuccess,
 }: StripeSubscriptionModalProps) {
   const [clientSecret, setClientSecret] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [autoRenew, setAutoRenew] = useState(false);
+  const [autoRenew, setAutoRenew] = useState(Boolean(defaultAutoRenew));
   const lastInitKeyRef = useRef<string>("");
+
+  useEffect(() => {
+    if (isOpen) {
+      setAutoRenew(Boolean(defaultAutoRenew));
+    }
+  }, [isOpen, defaultAutoRenew]);
 
   useEffect(() => {
     if (!isOpen || !plan?.id) {
@@ -132,8 +140,13 @@ export default function StripeSubscriptionModal({
             <div>
               <span>Auto-renew monthly</span>
               <p className="text-xs font-normal text-muted-foreground mt-0.5">
-                Your card will be saved and charged automatically each period until you turn this off.
+                Your card will be saved and charged ${Number(plan?.price || 0).toFixed(2)} automatically each period until you turn this off. We charge a few days before your plan ends so your access never stops.
               </p>
+              {defaultAutoRenew && !autoRenew && (
+                <p className="text-xs font-medium text-amber-600 mt-1">
+                  Auto-renew will be turned OFF for your current plan too.
+                </p>
+              )}
             </div>
           </label>
         </div>

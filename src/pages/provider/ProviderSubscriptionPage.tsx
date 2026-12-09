@@ -7,6 +7,7 @@ import { PageHeader, StatusPill } from "@/components/shared/primitives";
 import { usd } from "@/components/shared/cards";
 import { subscriptionApi } from "@/services/payment";
 import StripeSubscriptionModal from "@/components/payment/StripeSubscriptionModal";
+import SaveCardForAutoRenewModal from "@/components/payment/SaveCardForAutoRenewModal";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { useProviderAccess } from "@/hooks/useProviderAccess";
 
@@ -139,13 +140,28 @@ export default function ProviderSubscriptionPage() {
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
   const [upgradePreview, setUpgradePreview] = useState<any>(null);
   const [confirmUpgradeOpen, setConfirmUpgradeOpen] = useState(false);
+  const [saveCardModalOpen, setSaveCardModalOpen] = useState(false);
+
+  const isTestMode = Boolean((currentPlan as any)?.test_duration_seconds > 0);
+  const formatDateTime = (val?: string | Date | null) => {
+    if (!val) return nextBillingFormatted;
+    const d = new Date(val);
+    return isTestMode
+      ? d.toLocaleString(undefined, { dateStyle: "short", timeStyle: "medium" })
+      : d.toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" });
+  };
 
   const handleCancelSubscription = async () => {
     if (!subscription?.id) return;
     try {
       setCancelling(true);
-      await subscriptionApi.setAutoRenew(false);
-      toast.success("Auto-renew turned off. Your plan remains active until the end of the current period.");
+      const res: any = await subscriptionApi.setAutoRenew(false);
+      const refundError = res?.data?.refund_error ?? res?.data?.data?.refund_error;
+      if (refundError) {
+        toast.error(refundError);
+      } else {
+        toast.success("Auto-renew turned off. Your plan remains active until the end of the current period.");
+      }
       setConfirmCancelOpen(false);
       await refreshAccess();
       await loadSubscriptionData();
@@ -158,6 +174,10 @@ export default function ProviderSubscriptionPage() {
   };
 
   const handleTurnOnAutoRenew = async () => {
+    if (!(usage as any)?.has_saved_payment_method) {
+      setSaveCardModalOpen(true);
+      return;
+    }
     try {
       setCancelling(true);
       await subscriptionApi.setAutoRenew(true);
@@ -166,7 +186,12 @@ export default function ProviderSubscriptionPage() {
       await loadSubscriptionData();
       window.dispatchEvent(new Event("subscription:updated"));
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || "Failed to turn on auto-renew.");
+      const errCode = err?.response?.data?.code;
+      if (errCode === "NO_SAVED_CARD") {
+        toast.error("Buy a plan with Auto-renew checked to save a card.");
+      } else {
+        toast.error(err?.response?.data?.message || err?.message || "Failed to turn on auto-renew.");
+      }
     } finally {
       setCancelling(false);
     }
@@ -270,23 +295,37 @@ export default function ProviderSubscriptionPage() {
             {hasActiveSubscription && (
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                 <span className="font-medium text-foreground">
-                  {(usage as any).auto_renew
-                    ? `Auto-renew: ON, next charge on ${
-                        subscription?.end_date
-                          ? new Date(subscription.end_date).toLocaleString()
-                          : nextBillingFormatted
-                      }`
-                    : `Auto-renew: OFF, plan ends on ${
-                        subscription?.end_date
-                          ? new Date(subscription.end_date).toLocaleString()
-                          : nextBillingFormatted
-                      }`}
+                  {(usage as any).renewal?.renewal_row_scheduled
+                    ? `Renewal paid. Your next period starts on ${formatDateTime((usage as any).renewal?.period_starts_at)}.`
+                    : (usage as any).auto_renew
+                      ? (usage as any).renewal?.renews_after_queue
+                        ? "Auto-renew: ON. It will apply after your queued plans."
+                        : `Auto-renew: ON. ${currentPlan?.name || "Plan"} (${usd(Number(currentPlan?.price ?? 0))}) renews on ${formatDateTime(subscription?.end_date)}. Your card is charged from ${formatDateTime((usage as any).renewal?.first_charge_at)} so access never stops.`
+                      : `Auto-renew: OFF. Your plan ends on ${formatDateTime(subscription?.end_date)}.`}
                 </span>
-                {!(usage as any).has_saved_payment_method && !(usage as any).auto_renew && (
-                  <span className="text-muted-foreground">
-                    (Re-subscribe with Auto-renew checked to save a card)
-                  </span>
-                )}
+              </div>
+            )}
+            {(usage as any).renewal?.attempts > 0 && !(usage as any).renewal?.renewal_row_scheduled && (
+              <div className="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800 space-y-1.5">
+                <p>
+                  We couldn&apos;t charge your card ({(usage as any).renewal?.last_error || "payment failed"}).
+                  Your plan stays active until{" "}
+                  {subscription?.end_date ? new Date(subscription.end_date).toLocaleString() : nextBillingFormatted}.
+                  {(usage as any).renewal?.next_attempt_at &&
+                    ` Next retry: ${new Date((usage as any).renewal.next_attempt_at).toLocaleString()}.`}
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs"
+                  onClick={() => {
+                    const el = document.getElementById("available-plans-section");
+                    el?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                >
+                  Buy a plan manually
+                </Button>
               </div>
             )}
             {(currentPlan as any)?.test_duration_seconds > 0 && (
@@ -321,7 +360,7 @@ export default function ProviderSubscriptionPage() {
                   variant="outline"
                   size="sm"
                   className="text-xs h-7 px-2"
-                  disabled={cancelling || !(usage as any).has_saved_payment_method}
+                  disabled={cancelling}
                   onClick={handleTurnOnAutoRenew}
                 >
                   {cancelling ? "Updating…" : "Turn on auto-renew"}
@@ -389,7 +428,14 @@ export default function ProviderSubscriptionPage() {
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/30 px-4 py-2.5 text-sm"
               >
                 <div>
-                  <span className="font-semibold text-foreground">{q.plan_name}</span>
+                  <span className="font-semibold text-foreground">
+                    {q.plan_name}
+                    {q.purchase_type === "renewal" && (
+                      <span className="ml-1.5 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                        Renewal (auto)
+                      </span>
+                    )}
+                  </span>
                   <span className="ml-2 text-xs text-muted-foreground">
                     · {q.leads === null ? "Unlimited leads" : `${q.leads} leads`} ·{" "}
                     {q.test_duration_seconds ? `${q.test_duration_seconds}s (TEST)` : `${q.duration_days} days`}
@@ -484,6 +530,7 @@ export default function ProviderSubscriptionPage() {
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           plan={selectedPlan}
+          defaultAutoRenew={Boolean(hasActiveSubscription && (usage as any)?.auto_renew)}
           onSuccess={() => {
             setIsModalOpen(false);
             loadSubscriptionData();
@@ -512,14 +559,26 @@ export default function ProviderSubscriptionPage() {
         }}
       />
 
+      {/* Save Card for Auto-Renew Modal */}
+      <SaveCardForAutoRenewModal
+        isOpen={saveCardModalOpen}
+        onClose={() => setSaveCardModalOpen(false)}
+        onSuccess={async () => {
+          setSaveCardModalOpen(false);
+          await refreshAccess();
+          await loadSubscriptionData();
+          window.dispatchEvent(new Event("subscription:updated"));
+        }}
+      />
+
       {/* Reusable Confirm Dialog for Turning Off Auto-Renew */}
       <ConfirmDialog
         open={confirmCancelOpen}
         onOpenChange={setConfirmCancelOpen}
-        title="Cancel Subscription"
-        description="Are you sure you want to cancel your current subscription? Your benefits will remain active until the end of your billing cycle."
-        confirmText="Yes, Cancel Subscription"
-        cancelText="Keep Subscription"
+        title="Turn off auto-renew"
+        description={`Your plan stays active until ${formatDateTime(subscription?.end_date)}. If your renewal was already charged it will be refunded.`}
+        confirmText="Turn off auto-renew"
+        cancelText="Keep auto-renew"
         variant="destructive"
         loading={cancelling}
         onConfirm={handleCancelSubscription}

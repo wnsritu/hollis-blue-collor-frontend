@@ -48,8 +48,14 @@ export const subscriptionApi = {
   getUpgradePreview: (planId: number | string) =>
     http.get<ApiSuccess>(`${ENDPOINTS.subscription.upgradePreview}?plan_id=${planId}`),
 
-  setAutoRenew: (enabled: boolean) =>
-    http.post<ApiSuccess>(ENDPOINTS.subscription.autoRenew, { enabled }),
+  setAutoRenew: (enabled: boolean, payment_method_id?: string) =>
+    http.post<ApiSuccess>(ENDPOINTS.subscription.autoRenew, {
+      enabled,
+      ...(payment_method_id ? { payment_method_id } : {}),
+    }),
+
+  createAutoRenewSetupIntent: () =>
+    http.post<ApiSuccess<{ client_secret: string }>>("/subscriptions/auto-renew/setup-intent", {}),
 
   getActivePublicPlans: () =>
     http.get<ApiSuccess<SubscriptionPlan[]>>(ENDPOINTS.subscription.activePublicPlans),
