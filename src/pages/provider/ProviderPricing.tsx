@@ -489,7 +489,8 @@ export default function ProviderPricing() {
                     </div>
 
                     {config.offered && (
-                      <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex flex-col items-end gap-1">
+                        <div className="flex items-center gap-2 flex-nowrap">
                         {/* Price Input */}
                         <div className="w-28">
                           <div className="relative">
@@ -586,17 +587,18 @@ export default function ProviderPricing() {
                             {Number(config.partial_payment_percentage || 100) >= 100 ? "Full Pay" : "Deposit"}
                           </span>
                         </div>
+                        </div>
+                        {Number(config.partial_payment_percentage || 100) < 100 && Number(config.price || 0) > 0 && (
+                          <p className="text-[11px] font-medium text-primary">
+                            Deposit: ${((Number(config.price) * Number(config.partial_payment_percentage)) / 100).toFixed(2)} upfront • ${(Number(config.price) - (Number(config.price) * Number(config.partial_payment_percentage)) / 100).toFixed(2)} balance due on completion
+                          </p>
+                        )}
+                        {priceErrors[`${svcName}_deposit`] && (
+                          <p className="text-[10px] font-semibold text-destructive">
+                            {priceErrors[`${svcName}_deposit`]}
+                          </p>
+                        )}
                       </div>
-                    )}
-                    {config.offered && Number(config.partial_payment_percentage || 100) < 100 && Number(config.price || 0) > 0 && (
-                      <p className="text-[11px] font-medium text-primary w-full sm:text-right">
-                        Deposit: ${((Number(config.price) * Number(config.partial_payment_percentage)) / 100).toFixed(2)} upfront • ${(Number(config.price) - (Number(config.price) * Number(config.partial_payment_percentage)) / 100).toFixed(2)} balance due on completion
-                      </p>
-                    )}
-                    {priceErrors[`${svcName}_deposit`] && (
-                      <p className="text-[10px] font-semibold text-destructive w-full sm:text-right">
-                        {priceErrors[`${svcName}_deposit`]}
-                      </p>
                     )}
                   </div>
                 </div>
