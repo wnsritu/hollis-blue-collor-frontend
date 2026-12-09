@@ -542,26 +542,61 @@ export default function ProviderPricing() {
                         </div>
 
                         {/* Deposit % */}
-                        <div className="w-24">
-                          <Select
-                            value={String(config.partial_payment_percentage ?? 100)}
-                            onValueChange={(val) =>
-                              updateServiceConfig(svcName, { partial_payment_percentage: Number(val) })
-                            }
-                          >
-                            <SelectTrigger className="h-9 text-xs">
-                              <SelectValue placeholder="Deposit" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="10">10% Deposit</SelectItem>
-                              <SelectItem value="20">20% Deposit</SelectItem>
-                              <SelectItem value="30">30% Deposit</SelectItem>
-                              <SelectItem value="50">50% Deposit</SelectItem>
-                              <SelectItem value="100">100% Full</SelectItem>
-                            </SelectContent>
-                          </Select>
+                        <div className="flex items-center gap-1.5">
+                          <div className="relative w-20">
+                            <Input
+                              type="text"
+                              inputMode="numeric"
+                              value={config.partial_payment_percentage ?? 100}
+                              onChange={(e) => {
+                                const cleanVal = e.target.value.replace(/\D/g, "");
+                                if (cleanVal === "") {
+                                  updateServiceConfig(svcName, { partial_payment_percentage: "" as any });
+                                  return;
+                                }
+                                let num = parseInt(cleanVal, 10);
+                                if (num > 100) num = 100;
+                                updateServiceConfig(svcName, { partial_payment_percentage: num });
+                                if (priceErrors[`${svcName}_deposit`]) {
+                                  setPriceErrors((prev) => {
+                                    const next = { ...prev };
+                                    delete next[`${svcName}_deposit`];
+                                    return next;
+                                  });
+                                }
+                              }}
+                              onBlur={(e) => {
+                                const cleanVal = e.target.value.replace(/\D/g, "");
+                                let num = parseInt(cleanVal, 10);
+                                if (isNaN(num) || num < 1) num = 100;
+                                if (num > 100) num = 100;
+                                updateServiceConfig(svcName, { partial_payment_percentage: num });
+                              }}
+                              className={cn(
+                                "pr-6 h-9 text-xs font-semibold text-right",
+                                priceErrors[`${svcName}_deposit`] &&
+                                  "border-destructive focus-visible:ring-destructive ring-1 ring-destructive"
+                              )}
+                            />
+                            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground pointer-events-none">
+                              %
+                            </span>
+                          </div>
+                          <span className="text-xs text-muted-foreground font-medium whitespace-nowrap">
+                            {Number(config.partial_payment_percentage || 100) >= 100 ? "Full Pay" : "Deposit"}
+                          </span>
                         </div>
                       </div>
+                    )}
+                    {config.offered && Number(config.partial_payment_percentage || 100) < 100 && Number(config.price || 0) > 0 && (
+                      <p className="text-[11px] font-medium text-primary w-full sm:text-right">
+                        Deposit: ${((Number(config.price) * Number(config.partial_payment_percentage)) / 100).toFixed(2)} upfront • ${(Number(config.price) - (Number(config.price) * Number(config.partial_payment_percentage)) / 100).toFixed(2)} balance due on completion
+                      </p>
+                    )}
+                    {priceErrors[`${svcName}_deposit`] && (
+                      <p className="text-[10px] font-semibold text-destructive w-full sm:text-right">
+                        {priceErrors[`${svcName}_deposit`]}
+                      </p>
                     )}
                   </div>
                 </div>
