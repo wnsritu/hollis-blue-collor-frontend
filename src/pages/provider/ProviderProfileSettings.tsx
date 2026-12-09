@@ -595,6 +595,20 @@ const ProviderProfileSettings = () => {
                     {/* Subcategories Checkbox Grid */}
                     <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3 max-h-[300px] overflow-y-auto p-1 border rounded-xl bg-card">
                       {(() => {
+                        if (!categoryId && !subcategorySearchTerm.trim()) {
+                          return visibleCategories.map((c) => (
+                            <button
+                              key={c.id}
+                              type="button"
+                              onClick={() => setCategoryId(String(c.id))}
+                              className="flex items-center justify-between gap-2.5 rounded-xl border border-border bg-card p-2.5 text-left transition-all hover:border-primary/50 hover:bg-primary/5"
+                            >
+                              <span className="text-xs font-semibold text-foreground truncate">
+                                {c.name}
+                              </span>
+                            </button>
+                          ));
+                        }
                         let filtered = allSubcategories;
                         if (categoryId) {
                           filtered = filtered.filter((s) => String(s.category_id) === categoryId);

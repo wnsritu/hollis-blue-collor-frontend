@@ -301,12 +301,27 @@ export function useProviderProfileSettings() {
   const handleToggleSubcategory = (id: string) => {
     setSelectedSubcategoryIds((prev) => {
       const exists = prev.includes(id);
-      const next = exists ? prev.filter((x) => x !== id) : [...prev, id];
-      if (next.length > 0) {
-        setSubcategoryId(next[0]);
-        const found = allSubcategories.find((s) => String(s.id) === next[0]);
-        if (found?.category_id) setCategoryId(String(found.category_id));
+      if (exists) {
+        const next = prev.filter((x) => x !== id);
+        if (next.length > 0) {
+          setSubcategoryId(next[0]);
+          const found = allSubcategories.find((s) => String(s.id) === next[0]);
+          if (found?.category_id) setCategoryId(String(found.category_id));
+        }
+        return next;
       }
+
+      const targetSub = allSubcategories.find((s) => String(s.id) === id);
+      const targetCatId = targetSub?.category_id ? String(targetSub.category_id) : "";
+      const sameCategoryPrev = targetCatId
+        ? prev.filter((prevId) => {
+            const s = allSubcategories.find((item) => String(item.id) === prevId);
+            return s && String(s.category_id) === targetCatId;
+          })
+        : prev;
+      const next = [...sameCategoryPrev, id];
+      setSubcategoryId(next[0]);
+      if (targetCatId) setCategoryId(targetCatId);
       return next;
     });
   };
