@@ -4,9 +4,9 @@
  */
 
 export const EXECUTION_WINDOW_CONFIG = {
-  EARLY_EN_ROUTE_LEAD_MINUTES: 360, // 6 hours prior to scheduled start time
-  EARLY_ARRIVED_LEAD_MINUTES: 180,   // 3 hour prior to scheduled start time
-  START_JOB_LEAD_MINUTES: 90,       // 1.5 hour prior to scheduled start time
+  EARLY_EN_ROUTE_LEAD_MINUTES: 120, // 2 hours prior to scheduled start time
+  EARLY_ARRIVED_LEAD_MINUTES: 60,   // 1 hour prior to scheduled start time
+  START_JOB_LEAD_MINUTES: 30,       // 30 minutes prior to scheduled start time
 };
 
 export type LifecycleCategory = "UPCOMING" | "ACTIVE" | "COMPLETED" | "CANCELLED";
