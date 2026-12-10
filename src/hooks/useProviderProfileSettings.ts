@@ -322,6 +322,12 @@ export function useProviderProfileSettings() {
       const next = [...sameCategoryPrev, id];
       setSubcategoryId(next[0]);
       if (targetCatId) setCategoryId(targetCatId);
+      const allowedSvcIds = new Set(
+        allSubcategories
+          .filter((s) => next.includes(String(s.id)))
+          .flatMap((s) => (s.services || []).map((svc: any) => String(svc.id)))
+      );
+      setSelectedServiceIds((prevSvcs) => prevSvcs.filter((sid) => allowedSvcIds.has(sid)));
       return next;
     });
   };
@@ -627,7 +633,14 @@ export function useProviderProfileSettings() {
         else if (typeof servicePricing === "string") {
           try { base = JSON.parse(servicePricing); } catch {}
         }
-        return { ...base, ...customPricing };
+        const filtered: Record<string, any> = {};
+        availableServiceItems.forEach((svc: any) => {
+          const idKey = String(svc.id);
+          const nameKey = String(svc.name);
+          if (base[idKey]) filtered[idKey] = base[idKey];
+          if (base[nameKey]) filtered[nameKey] = base[nameKey];
+        });
+        return { ...filtered, ...customPricing };
       })(),
     };
   };

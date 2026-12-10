@@ -172,11 +172,17 @@ export const ProviderProfile: React.FC = () => {
   const website = provider?.website || null;
 
   const mainCategoryName = provider?.category?.name || "Services";
-  const subCategoryName =
-    provider?.sub_category?.name ||
-    provider?.category?.service_types?.[0]?.name ||
-    (Array.isArray(provider?.service_categories) && provider.service_categories[0]) ||
-    "";
+  const subCategoryList: string[] = Array.from(
+    new Set(
+      [
+        ...(Array.isArray(provider?.service_types) ? provider.service_types.map((st: any) => st?.name).filter(Boolean) : []),
+        ...(Array.isArray(provider?.service_categories) ? provider.service_categories.filter(Boolean) : []),
+        provider?.sub_category?.name,
+        provider?.category?.service_types?.[0]?.name,
+      ].filter(Boolean) as string[]
+    )
+  );
+  const subCategoryName = subCategoryList.join(", ");
 
   // Parse offered_services safely (handles JSON string from MySQL)
   let offeredNames: string[] = [];
