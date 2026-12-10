@@ -358,13 +358,6 @@ export default function ProviderPricing() {
         }
       });
 
-      // Preserve previously offered services from other categories in pricingState
-      Object.entries(servicePricingObj).forEach(([k, cfg]) => {
-        if (cfg.offered && !offeredServiceNames.includes(k) && isNaN(Number(k))) {
-          offeredServiceNames.push(k);
-        }
-      });
-
       if (hasError) {
         setPriceErrors(errors);
         toast.error("Price must be greater than 0 for all provided services.");
