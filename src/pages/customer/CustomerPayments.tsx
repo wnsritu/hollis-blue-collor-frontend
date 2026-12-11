@@ -29,6 +29,33 @@ export const CustomerPayments: React.FC = () => {
   const debouncedSearch = useDebounce(searchQuery, 350);
 
   const [currentPage, setCurrentPage] = useState(1);
+  const [summary, setSummary] = useState({
+    total_paid: 0,
+    total_refunded: 0,
+    net_paid: 0,
+    paid_bookings_count: 0,
+    pending_count: 0,
+  });
+
+  const fetchSummary = async () => {
+    try {
+      const res: any = await appointmentApi.getPaymentsSummary();
+      const d = res?.data?.data ?? res?.data ?? res;
+      if (d) {
+        setSummary({
+          total_paid: Number(d.total_paid || 0),
+          total_refunded: Number(d.total_refunded || 0),
+          net_paid: Number(d.net_paid || 0),
+          paid_bookings_count: Number(d.paid_bookings_count || 0),
+          pending_count: Number(d.pending_count || 0),
+        });
+      }
+    } catch (_) {}
+  };
+
+  useEffect(() => {
+    fetchSummary();
+  }, []);
   const [totalPages, setTotalPages] = useState(1);
 
   const fetchPayments = async (page = currentPage, tab = activeTab, search = debouncedSearch) => {
@@ -51,6 +78,7 @@ export const CustomerPayments: React.FC = () => {
         setBookings(list);
         setTotalPages(1);
       }
+      fetchSummary();
     } catch (err) {
       console.error("Failed to load payments data", err);
       toast.error("Failed to load payment transactions.");
@@ -129,24 +157,33 @@ export const CustomerPayments: React.FC = () => {
 
 
       {/* Metrics Row */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className={`grid gap-4 ${summary.total_refunded > 0 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
         <StatCard
           label="Total Amount Paid"
-          value={`$${totalPaid.toFixed(2)}`}
-          hint="Completed bookings"
+          value={`$${summary.net_paid.toFixed(2)}`}
+          hint="Net paid across all bookings"
           icon={DollarSign}
           tone="success"
         />
+        {summary.total_refunded > 0 && (
+          <StatCard
+            label="Total Refunded"
+            value={`$${summary.total_refunded.toFixed(2)}`}
+            hint="Refunded to your card"
+            icon={DollarSign}
+            tone="default"
+          />
+        )}
         <StatCard
           label="Paid Bookings"
-          value={completedCount}
+          value={summary.paid_bookings_count}
           hint="Cleared transactions"
           icon={CheckCircle2}
           tone="accent"
         />
         <StatCard
           label="Pending / Escrow"
-          value={pendingCount}
+          value={summary.pending_count}
           hint="Active or processing"
           icon={Clock}
           tone="warning"
