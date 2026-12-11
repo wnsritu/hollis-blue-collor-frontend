@@ -737,7 +737,15 @@ export const AdminOrders: React.FC = () => {
                         try { notesObj = JSON.parse(selected.notes); } catch (_) {}
                       }
                       const notice = notesObj.admin_approval_notice || notesObj.cancellation_reason;
-                      const isPendingRefund = selected.payment_status === "paid" || selected.payment_status === "succeeded";
+                      const refundableAmt = Number(
+                        selected?.refundable_amount ??
+                        Math.max(0, Number(selected?.total_paid_amount || 0) - Number(selected?.refunded_amount || 0))
+                      );
+                      const requiresAdminApproval = Boolean(
+                        selected?.requires_admin_approval ?? notesObj?.requires_admin_approval
+                      );
+                      const isPendingRefund = refundableAmt > 0 && requiresAdminApproval;
+                      const refundedAmt = Number(selected?.refunded_amount || 0);
 
                       return (
                         <div className="w-full space-y-2 mt-1 border-t border-destructive/20 pt-2 text-foreground">
@@ -747,11 +755,19 @@ export const AdminOrders: React.FC = () => {
                             </p>
                           )}
 
+                          {!isPendingRefund && refundedAmt > 0 && (
+                            <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-2 rounded-lg">
+                              {selected?.refund_status === "full" || selected?.payment_status === "refunded"
+                                ? `Refunded ${usd(refundedAmt)} (auto)`
+                                : `Partial refund ${usd(refundedAmt)}`}
+                            </p>
+                          )}
+
                           {isPendingRefund && (
                             <div className="bg-amber-500/10 border border-amber-500/30 p-3 rounded-lg space-y-2 text-xs">
                               <div className="flex justify-between items-center font-bold text-amber-700 dark:text-amber-400">
                                 <span>⚠️ Refund Approval Required</span>
-                                <span>Paid Amount: {usd(selected.total_amount || 0)}</span>
+                                <span>Refundable: {usd(refundableAmt)}</span>
                               </div>
                               <p className="text-muted-foreground text-[11px]">
                                 This cancellation was flagged for Admin review. Choose an action to process the payment refund and payout.

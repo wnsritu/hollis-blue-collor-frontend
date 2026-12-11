@@ -246,7 +246,7 @@ export const CustomerOrderDetail: React.FC = () => {
   );
   const hasRemainingBalance = remainingBalanceNum > 0.009;
   const isFullyCompletedAndPaid = (isCompleted || reviewed) && isPaid;
-  const isCustomOrPartial = Boolean(normalized.isCustom || normalized.isPartialPayment || isPartiallyPaid);
+  const isCustomOrPartial = Boolean(normalized.isPartialPayment);
   const customerStatusLabel = getBookingStatusDisplay(status, "customer", {
     isPaid: isPaid || isCompleted,
     isReviewed: reviewed,
@@ -402,7 +402,7 @@ export const CustomerOrderDetail: React.FC = () => {
                   {isDisplayPaid
                     ? "Payment: Paid"
                     : normalized.isPartialPayment && initialPaymentAmountNum > 0 && initialPaymentAmountNum < totalAmountNum
-                    ? `Payment: Deposit Pending (${usd(initialPaymentAmountNum)} due)`
+                    ? `Payment: Deposit Pending (${usd(remainingBalanceNum)} due)`
                     : "Payment: Pending"}
                 </span>
               );
@@ -959,8 +959,14 @@ export const CustomerOrderDetail: React.FC = () => {
                     <span className="font-bold text-foreground">{usd(initialPaymentAmountNum)}</span>
                   </div>
                   <div className="flex justify-between items-center text-xs">
-                    <span className="text-muted-foreground font-medium">Remaining Balance:</span>
-                    <span className="font-bold text-primary">{usd(remainingBalanceNum)}</span>
+                    <span className="text-muted-foreground font-medium">Balance after deposit:</span>
+                    <span className="font-bold text-primary">
+                      {usd(
+                        totalPaidAmountNum === 0
+                          ? Math.max(0, Number(normalized.totalAmount || 0) - initialPaymentAmountNum)
+                          : remainingBalanceNum
+                      )}
+                    </span>
                   </div>
                   <div className="flex justify-between items-center text-xs pt-1 border-t border-border/40">
                     <span className="text-muted-foreground font-medium">Total Paid to Date:</span>
