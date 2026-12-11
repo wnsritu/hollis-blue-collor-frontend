@@ -130,6 +130,17 @@ export const appointmentApi = {
   listMine: (params?: AppointmentListParams) =>
     http.get<ApiSuccess<Appointment[]>>(ENDPOINTS.appointment.me, params),
 
+  getPaymentsSummary: () =>
+    http.get<
+      ApiSuccess<{
+        total_paid: number;
+        total_refunded: number;
+        net_paid: number;
+        paid_bookings_count: number;
+        pending_count: number;
+      }>
+    >("/appointments/payments-summary"),
+
   getById: (id: number | string) =>
     http.get<ApiSuccess<Appointment>>(ENDPOINTS.appointment.byId(id)),
 
