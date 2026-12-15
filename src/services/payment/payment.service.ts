@@ -57,6 +57,9 @@ export const subscriptionApi = {
   createAutoRenewSetupIntent: () =>
     http.post<ApiSuccess<{ client_secret: string }>>("/subscriptions/auto-renew/setup-intent", {}),
 
+  activateFreePlan: (plan_id: number | string) =>
+    http.post<ApiSuccess>("/provider/subscription/activate-free", { plan_id }),
+
   getActivePublicPlans: () =>
     http.get<ApiSuccess<SubscriptionPlan[]>>(ENDPOINTS.subscription.activePublicPlans),
 

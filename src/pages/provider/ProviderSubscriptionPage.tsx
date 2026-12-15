@@ -25,6 +25,9 @@ export interface PlanData {
   features?: string[] | string | null;
   sort_order?: number;
   popular?: boolean;
+  is_free?: boolean;
+  can_purchase?: boolean;
+  blocked_reason?: string | null;
 }
 
 export interface SubscriptionData {
@@ -141,6 +144,8 @@ export default function ProviderSubscriptionPage() {
   const [upgradePreview, setUpgradePreview] = useState<any>(null);
   const [confirmUpgradeOpen, setConfirmUpgradeOpen] = useState(false);
   const [saveCardModalOpen, setSaveCardModalOpen] = useState(false);
+  const [confirmFreeOpen, setConfirmFreeOpen] = useState(false);
+  const [activatingFree, setActivatingFree] = useState(false);
 
   const isTestMode = Boolean((currentPlan as any)?.test_duration_seconds > 0);
   const formatDateTime = (val?: string | Date | null) => {
@@ -208,6 +213,21 @@ export default function ProviderSubscriptionPage() {
   // Open Checkout Modal for a target plan (supports upgrade/switch with lead carry-forward)
   const handleSelectPlan = async (plan: PlanData) => {
     setSelectedPlan(plan);
+    const isFree = Boolean(plan.is_free || Number(plan.price) <= 0);
+    if (isFree) {
+      if (plan.can_purchase === false) {
+        if (plan.blocked_reason === "FREE_PLAN_ALREADY_USED") {
+          toast.error("You have already used this free plan.");
+        } else if (plan.blocked_reason === "FREE_PLAN_REQUIRES_NO_ACTIVE_PLAN") {
+          toast.error("Free plan is available only when you have no active plan.");
+        } else {
+          toast.error("This free plan is currently unavailable.");
+        }
+        return;
+      }
+      setConfirmFreeOpen(true);
+      return;
+    }
     if (hasActiveSubscription) {
       try {
         const res: any = await subscriptionApi.getUpgradePreview(plan.id);
@@ -293,6 +313,11 @@ export default function ProviderSubscriptionPage() {
                 : `renews ${nextBillingFormatted}`}
             </p>
             {hasActiveSubscription && (
+              Number(currentPlan?.price ?? 0) <= 0 ? (
+                <div className="mt-2 text-xs font-medium text-foreground">
+                  Free plan — ends on {formatDateTime(subscription?.end_date)}. It does not renew.
+                </div>
+              ) : (
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                 <span className="font-medium text-foreground">
                   {(usage as any).renewal?.renewal_row_scheduled
@@ -304,6 +329,7 @@ export default function ProviderSubscriptionPage() {
                       : `Auto-renew: OFF. Your plan ends on ${formatDateTime(subscription?.end_date)}.`}
                 </span>
               </div>
+              )
             )}
             {(usage as any).renewal?.attempts > 0 && !(usage as any).renewal?.renewal_row_scheduled && (
               <div className="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800 space-y-1.5">
@@ -556,6 +582,44 @@ export default function ProviderSubscriptionPage() {
         onConfirm={() => {
           setConfirmUpgradeOpen(false);
           setIsModalOpen(true);
+        }}
+      />
+
+      {/* Free Plan Confirm Dialog */}
+      <ConfirmDialog
+        open={confirmFreeOpen}
+        onOpenChange={setConfirmFreeOpen}
+        title={`Activate ${selectedPlan?.name || "Free Plan"}?`}
+        description="This free plan can be used only once, does not renew, and needs no card."
+        confirmText="Activate free plan"
+        loading={activatingFree}
+        onConfirm={async () => {
+          if (!selectedPlan) return;
+          try {
+            setActivatingFree(true);
+            await subscriptionApi.activateFreePlan(selectedPlan.id);
+            toast.success(`${selectedPlan.name} activated!`);
+            setConfirmFreeOpen(false);
+            await refreshAccess();
+            await loadSubscriptionData();
+            window.dispatchEvent(new Event("subscription:updated"));
+          } catch (err: any) {
+            const backendMsg = err?.response?.data?.message || err?.data?.message || err?.message;
+            const code = err?.response?.data?.code || err?.data?.code || err?.code;
+            if (backendMsg) {
+              toast.error(backendMsg);
+            } else if (code === "FREE_PLAN_ALREADY_USED") {
+              toast.error("You have already used this free plan.");
+            } else if (code === "FREE_PLAN_REQUIRES_NO_ACTIVE_PLAN") {
+              toast.error("Free plan is available only when you have no active plan.");
+            } else if (code === "FREE_PLAN_NO_AUTO_RENEW") {
+              toast.error("Free plans do not support auto-renew.");
+            } else {
+              toast.error("Failed to activate free plan.");
+            }
+          } finally {
+            setActivatingFree(false);
+          }
         }}
       />
 
