@@ -550,6 +550,7 @@ export function AdminSubscriptions() {
               </div>
             </div>
 
+            {/* Test Duration (Seconds) hidden for production
             <div className="grid gap-2">
               <Label htmlFor="dur-sec" className="font-semibold">
                 Test Duration (Seconds, optional)
@@ -566,6 +567,7 @@ export function AdminSubscriptions() {
                 TEST ONLY: When set, the plan expires in this many seconds instead of months/days.
               </p>
             </div>
+            */}
 
             {/* Rich Feature Builder UI - Commented out as requested */}
             {/*
