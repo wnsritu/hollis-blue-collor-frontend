@@ -91,6 +91,10 @@ export default function StripeSubscriptionModal({
   }, [isOpen, plan?.id, autoRenew]);
 
   const initPaymentIntent = async () => {
+    if (Number(plan?.price || 0) <= 0) {
+      setError("Free plans do not require payment.");
+      return;
+    }
     setLoading(true);
     setError("");
 
@@ -129,6 +133,7 @@ export default function StripeSubscriptionModal({
           </DialogTitle>
         </DialogHeader>
 
+        {Number(plan?.price || 0) > 0 && (
         <div className="rounded-xl border border-border bg-muted/30 px-3.5 py-2.5">
           <label className="flex items-start gap-2.5 text-sm font-medium text-foreground cursor-pointer select-none">
             <input
@@ -150,6 +155,7 @@ export default function StripeSubscriptionModal({
             </div>
           </label>
         </div>
+        )}
 
         {loading && (
           <div className="flex flex-col items-center justify-center py-16 space-y-3">
