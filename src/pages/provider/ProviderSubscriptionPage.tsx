@@ -354,11 +354,13 @@ export default function ProviderSubscriptionPage() {
                 </Button>
               </div>
             )}
+            {/* TEST MODE banner hidden for production
             {(currentPlan as any)?.test_duration_seconds > 0 && (
               <p className="mt-1.5 text-xs font-medium text-amber-600">
                 TEST MODE: this plan expires after {(currentPlan as any).test_duration_seconds} seconds (testing only, will be removed).
               </p>
             )}
+            */}
             {queue.length > 0 && (
               <p className="mt-1.5 text-xs font-medium text-primary">
                 Next plan: {queue[0].plan_name} starts at{" "}

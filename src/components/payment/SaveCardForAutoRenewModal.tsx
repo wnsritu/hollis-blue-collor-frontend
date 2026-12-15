@@ -115,7 +115,8 @@ export default function SaveCardForAutoRenewModal({
       .createAutoRenewSetupIntent()
       .then((res: any) => {
         if (cancelled) return;
-        const secret = res?.data?.client_secret ?? res?.data?.data?.client_secret;
+        const secret =
+          res?.client_secret ?? res?.data?.client_secret ?? res?.data?.data?.client_secret;
         if (secret) {
           setClientSecret(secret);
         } else {
